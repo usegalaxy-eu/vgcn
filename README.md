@@ -78,7 +78,7 @@ python build.py rockylinux-10-latest-x86_64 workers internal cloud -q
 ### Options
 
 - `--openstack`: Automatically convert and upload the built image to your OpenStack tenant. Ensure your OpenStack RC file credentials are sourced.
-- `--conda-env <path>`: Specifies a conda environment path containing `packer` and `qemu-img` binaries.
+- `--conda-env <path>`: Specifies a conda environment path containing `packer` (and optionally `qemu-img` and `openstack`, falling back to `PATH`).
 - `--publish <key_path>`: Secure copy the resulting raw image to the static hosting site and adjust permissions.
 - `--dry-run`: Output the generated Packer and shell commands without executing them.
 - `-q`, `--quiet`: Supress the spinner output during build.

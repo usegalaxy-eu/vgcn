@@ -213,14 +213,16 @@ class Build:
         self.image_name = self.assemble_name()
         self.image_path = DIR_PATH / f"{self.image_name}.raw"
         self.show_spinner = show_spinner
-        if conda_env and conda_env.exists():
-            self.qemu_path = f"{conda_env}/bin/qemu-img"
-            self.openstack_path = f"{conda_env}/bin/openstack"
-            self.packer_path = f"{conda_env}/bin/packer"
-        else:
-            self.packer_path = shutil.which("packer")
-            self.openstack_path = shutil.which("openstack")
-            self.qemu_path = shutil.which("qemu-img")
+        def resolve_bin(name: str):
+            if conda_env and conda_env.exists():
+                candidate = conda_env / "bin" / name
+                if candidate.exists():
+                    return str(candidate)
+            return shutil.which(name)
+
+        self.qemu_path = resolve_bin("qemu-img")
+        self.openstack_path = resolve_bin("openstack")
+        self.packer_path = resolve_bin("packer")
 
     def dry_run(self):
         print(self.assemble_packer_envs())
