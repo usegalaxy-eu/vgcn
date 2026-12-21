@@ -49,12 +49,28 @@ build {
       "getent group cvmfs >/dev/null || groupadd -g 989 cvmfs",
       "getent passwd cvmfs >/dev/null || useradd -u 990 -g 989 -r -s /sbin/nologin -d /var/lib/cvmfs -M cvmfs",
       "uname -r",
+      # Enable the Rocky security repository before updating, so the newest
+      # (patched) kernel gets installed
+      "dnf -y upgrade rocky-repos",
+      "if dnf repolist --all | grep -q '^security '; then dnf config-manager --set-enabled security; fi",
       "sudo dnf update -y",
       "dnf -y install epel-release",
       "dnf config-manager --set-enabled crb", # Enable CRB for dependencies
       "dnf -y install wget ansible-core",     # Use ansible-core for v10
       "echo 'System prepared for Ansible'",
     ]
+  }
+
+  # Reboot into the freshly updated kernel, so that the running kernel (used
+  # e.g. to build the PXE initramfs) is the latest one
+  provisioner "shell" {
+    inline            = ["systemctl reboot"]
+    expect_disconnect = true
+  }
+
+  provisioner "shell" {
+    pause_before = "30s"
+    inline       = ["uname -r"]
   }
 
   provisioner "ansible" {
