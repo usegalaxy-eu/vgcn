@@ -12,6 +12,7 @@ packages:
   - "@development tools"
   - "cmake"
   - "git"
-  - kernel-devel
+  # must match the running kernel, the initramfs is built against it
+  - "kernel-devel-{{ ansible_kernel }}"
   - kernel-headers
   - ipmitool
